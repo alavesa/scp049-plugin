@@ -1,0 +1,179 @@
+# SCP049 - config.yml. Every option has a working default; /049 reload re-reads this file.
+# A value that is missing or out of range is an error (shown in the console with the option's name) - nothing is
+# silently replaced by another value.
+
+gemini:
+  # API key. The environment variable GEMINI_API_KEY, when set, overrides this. Never logged.
+  api-key: ""
+  # A small, fast "Flash-Lite" model: SCP-049 only answers with one to four short command lines.
+  model: "gemini-3.5-flash-lite"
+  # Base URL of the Gemini REST API. The request goes to <endpoint>/models/<model>:generateContent
+  endpoint: "https://generativelanguage.googleapis.com/v1beta"
+  # Low randomness: the commands should be steady.
+  temperature: 0.3
+  # Upper limit of one answer in tokens (thinking tokens count too, which is why thinking is kept minimal).
+  max-output-tokens: 160
+  # thinkingConfig.thinkingLevel sent with every request ("minimal", "low", "medium", "high"). Empty = not sent.
+  thinking-level: "minimal"
+  # Seconds before one HTTP request is given up.
+  timeout-seconds: 8
+  # Retries of a request that failed with 429, a 5xx status or a timeout; the wait doubles each time.
+  max-retries: 3
+  retry-base-delay-ms: 400
+
+ai:
+  # How many turns (one sensor message + the answer) are remembered.
+  history-turns: 20
+  # Most command lines taken from one answer; the rest is rejected.
+  max-commands-per-response: 6
+  # Longest text of one /049 say line; longer text is rejected.
+  max-say-length: 160
+  # After the commands were accepted: the longest wait for the movement queue to finish, in seconds.
+  max-queue-wait-seconds: 6
+  # Wait after the queue has finished, before the next sensor message is sent.
+  min-step-delay-ms: 250
+  # The AI's speed commands are clamped to this (a player sprints at about 5.6 blocks/s; 0.85 is 4.25 blocks/s).
+  max-speed: 0.85
+  # prompt.txt in the plugin folder is the system prompt (a complete default is written on first start).
+
+sensor:
+  # true: "PLAYER_SEEN distance=6.0 angle=10". false: just "PLAYER_SEEN".
+  include-details: true
+
+sight:
+  # Blocks. Halved when the player sneaks.
+  range: 24.0
+  # Degrees, centred on where SCP-049 looks.
+  fov: 120.0
+  # Players in the dark are harder to see (range scaled by the light level at the player: 0 -> x0.35, 15 -> x1).
+  darkness-penalty: true
+
+movement:
+  # Blocks per second at speed 1.0. Keep it below a sprinting player (about 5.6).
+  max-blocks-per-second: 5.0
+  # Degrees per second.
+  turn-rate: 120.0
+  # Highest ledge walked up without jumping, in blocks (slabs and stairs).
+  step-height: 0.6
+  # Jump velocity (blocks per tick); 0.42 reaches 1.25 blocks.
+  jump-velocity: 0.42
+  # Seconds without progress before a movement command is aborted and BLOCKED is reported to the AI.
+  stuck-seconds: 0.5
+  # Chunks around every body that are kept loaded.
+  keep-loaded-radius: 2
+
+doors:
+  # Wooden doors, trapdoors and fence gates in the way are opened, and closed again behind the body.
+  auto-open: true
+
+attack:
+  # SCP-049's "cure": distance in blocks.
+  range: 1.6
+  cooldown-seconds: 3.0
+  # Movement is frozen for this long after a cure.
+  freeze-seconds: 1.5
+  # The same player is left alone for this long after being cured.
+  grace-seconds: 30
+  # No attack within this many blocks of a player's respawn point.
+  spawn-protection-radius: 16
+  # Death message; <player> is the patient's name.
+  death-message: "<player> was cured by SCP-049"
+
+models:
+  # File names (without .bbmodel) in plugins/SCP049/models/
+  scp049: "scp049"
+  classd: "classd"
+  security: "security"
+  scientist: "scientist"
+  # Block scale of every model (1.0 = as designed in Blockbench, 16 px per block).
+  scale: 1.0
+  # Hitbox of every body, in blocks. The base entity is a Zombie, scaled so that its height matches.
+  hitbox-width: 0.7
+  hitbox-height: 2.0
+  # Which side of the Blockbench model is its front: "north" (-Z, where Blockbench puts the front) or "south".
+  front: "north"
+  # Blockbench 4.x and 5.x write animation signs differently: "auto" decides by the file's format version, or "4" / "5".
+  animation-sign-mode: "auto"
+
+render:
+  # Display entities are updated every this many ticks (1 or 2 is smooth).
+  update-interval-ticks: 2
+  # Blocks. Multiplied by the client's entity distance setting.
+  view-range: 1.5
+  # Crossfade between two animations, in ticks.
+  crossfade-ticks: 5
+
+animation:
+  # The walk animation plays at (current speed / this value).
+  walk-reference-speed: 0.5
+
+zombies:
+  health: 20.0
+  # Plugin-written chase logic, speed on the same 0.1 - 1.0 scale as SCP-049.
+  speed: 0.45
+  sight-range: 20.0
+  attack-range: 1.3
+  attack-cooldown-seconds: 1.0
+  damage: 3.0
+  # When there are more zombies than this, the oldest is removed.
+  max-total: 50
+
+captions:
+  # On-screen text above the hotbar (a boss bar name drawn by the pack's text shader), typed out letter by letter.
+  enabled: true
+  # Players within this many blocks of SCP-049 see its captions (and hear its voice).
+  range: 48.0
+  # Characters revealed per tick.
+  chars-per-tick: 0.8
+  # The text stays this long after it has been typed: base + per-char * visible characters, at most max.
+  hold-base-ticks: 50
+  hold-ticks-per-char: 1.5
+  hold-max-ticks: 200
+  # Look of the box (written into the pack's shader).
+  scale: 1.0
+  bottom: 57.0
+  background-alpha: 0.55
+  color: "#7DFF99"
+
+chat:
+  # <SCP-049> text, to players within this many blocks.
+  enabled: true
+  range: 48.0
+
+tts:
+  # SCP-049's voice: text -> phonemes (CMU Pronouncing Dictionary) -> one short sound per phoneme from the pack,
+  # played while the caption is typed. Same engine as SCP-079.
+  enabled: true
+  volume: 1.0
+  # 0.5 - 2.0. A little lower than SCP-079: calm and formal.
+  pitch: 0.92
+  # How much each word's pitch varies (0 - 0.3).
+  pitch-variation: 0.04
+  # Chance per phoneme of a pitch glitch (0 = none).
+  glitch-chance: 0.0
+
+sounds:
+  # /049 sound <name>: the same name cannot be played again within this many seconds.
+  cooldown-seconds: 2.0
+  volume: 1.0
+  pitch: 1.0
+  # Blocks it can be heard from.
+  range: 32.0
+
+resource-pack:
+  # Built-in HTTP server that serves generated/pack.zip.
+  http-port: 8765
+  bind-address: "0.0.0.0"
+  # Host written into the URL clients download from. Empty = server-ip from server.properties, else the first
+  # site-local address of this machine (the console prints the exact URL).
+  public-host: ""
+  # Sent as an OPTIONAL pack: players may decline and everything else still works.
+  prompt: "SCP-049's models, sounds and captions"
+  # pack.mcmeta: 26.3 is resource pack format 97.
+  format-min: 97
+  format-max: 97
+  description: "SCP-049"
+
+debug:
+  # Verbose log lines (accepted/rejected AI commands, ignored keyframes, pack build details).
+  enabled: false

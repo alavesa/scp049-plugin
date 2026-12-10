@@ -1,0 +1,27 @@
+name: SCP049
+version: '${version}'
+main: fi.alavesa.scp049.Scp049Plugin
+api-version: '26.3'
+description: SCP-049, the Plague Doctor - a Gemini-driven hunter that turns the people it cures into zombies
+author: Piia Alavesa
+load: POSTWORLD
+depend: [LuckPerms]
+
+commands:
+  "049":
+    description: Control SCP-049 and its zombies
+    usage: /049 <spawn|despawn|stop|reload|models|zombies|captions|tts|debug|movement|speed|say|sound>
+    aliases: [scp049]
+
+permissions:
+  scp049.admin:
+    description: Every /049 admin command
+    default: op
+    children:
+      scp049.command.movement: true
+  scp049.command.movement:
+    description: The AI-style commands (/049 movement, speed, say, sound)
+    default: op
+  scp049.captions:
+    description: Sees SCP-049's captions (and can toggle them with /049 captions)
+    default: true
